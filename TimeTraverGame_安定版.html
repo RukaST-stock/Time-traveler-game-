@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>時間旅行アドベンチャー - 英語文法学習ゲーム</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: white;
+        }
+
+        body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        /* Start Screen */
+        .screen {
+            display: none;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        .screen.active {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .gradient-text {
+            background: linear-gradient(to right, #fcd34d, #06b6d4, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .emoji-large {
+            font-size: 4rem;
+            margin-bottom: 1.5rem;
+        }
+
+        h1 {
+            font-size: 3rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        h2 {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            color: #06b6d4;
+        }
+
+        .subtitle {
+            font-size: 1.5rem;
+            color: #9ca3af;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .card {
+            background: rgba(30, 41, 59, 0.6);
+            border: 2px solid rgba(6, 182, 212, 0.3);
+            border-radius: 0.5rem;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            text-align: center;
+            max-width: 600px;
+        }
+
+        .card p {
+            font-size: 1.125rem;
+            color: #d1d5db;
+            line-height: 1.6;
+            margin-bottom: 1rem;
+        }
+
+        .era-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .era-item {
+            background: rgba(71, 85, 105, 0.4);
+            border: 1px solid rgba(168, 85, 247, 0.3);
+            padding: 1rem;
+            border-radius: 0.375rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #d8b4fe;
+        }
+
+        button {
+            background: linear-gradient(to right, #06b6d4, #a855f7);
+            color: white;
+            font-weight: bold;
+            padding: 1rem 2rem;
+            border-radius: 0.5rem;
+            border: none;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 1rem;
+        }
+
+        button:hover {
+            opacity: 0.9;
+            box-shadow: 0 0 20px rgba(6, 182, 212, 0.5);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Playing Screen */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .stage-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #fde047;
+        }
+
+        .score-box {
+            background: rgba(30, 41, 59, 0.8);
+            padding: 0.5rem 1.5rem;
+            border-radius: 9999px;
+            border: 1px solid rgba(234, 179, 8, 0.5);
+            font-size: 1.125rem;
+            font-weight: bold;
+            color: #fbbf24;
+        }
+
+        .progress-container {
+            margin-bottom: 1rem;
+        }
+
+        .progress-bar {
+            width: 100%;
+            background: rgba(71, 85, 105, 0.5);
+            border-radius: 9999px;
+            height: 0.5rem;
+            overflow: hidden;
+            margin-bottom: 0.5rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(to right, #06b6d4, #a855f7);
+            transition: width 0.5s ease;
+        }
+
+        .progress-text {
+            font-size: 0.875rem;
+            color: #9ca3af;
+        }
+
+        .question-card {
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.8), rgba(15, 23, 42, 0.8));
+            border: 2px solid rgba(6, 182, 212, 0.5);
+            border-radius: 0.5rem;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .character {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .char-emoji {
+            font-size: 3rem;
+        }
+
+        .char-name {
+            color: #06b6d4;
+            font-size: 1.125rem;
+            font-weight: 600;
+        }
+
+        .char-label {
+            color: #9ca3af;
+            font-size: 0.875rem;
+        }
+
+        .context {
+            color: #d1d5db;
+            font-style: italic;
+            margin-bottom: 1rem;
+        }
+
+        .question-box {
+            background: rgba(71, 85, 105, 0.5);
+            padding: 1rem;
+            border-left: 4px solid #a855f7;
+            border-radius: 0.375rem;
+            margin-bottom: 1.5rem;
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: white;
+        }
+
+        .grammar-hint {
+            background: rgba(29, 78, 137, 0.3);
+            padding: 0.75rem;
+            border-radius: 0.375rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid rgba(6, 177, 214, 0.4);
+            color: #93c5fd;
+            font-size: 0.875rem;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .option {
+            padding: 1rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            text-align: left;
+            border: 2px solid rgba(71, 85, 105, 0.8);
+            background: rgba(71, 85, 105, 0.3);
+            color: #e5e7eb;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .option:hover:not(:disabled) {
+            background: rgba(71, 85, 105, 0.6);
+            border-color: rgba(6, 182, 212, 0.6);
+            color: white;
+        }
+
+        .option.selected-correct {
+            background: rgb(22, 163, 74);
+            border-color: rgb(34, 197, 94);
+            color: white;
+        }
+
+        .option.selected-wrong {
+            background: rgb(220, 38, 38);
+            border-color: rgb(239, 68, 68);
+            color: white;
+        }
+
+        .option.show-correct {
+            background: rgb(22, 163, 74);
+            border-color: rgb(34, 197, 94);
+            color: white;
+        }
+
+        .option:disabled {
+            cursor: default;
+        }
+
+        .feedback {
+            padding: 1rem;
+            border-radius: 0.375rem;
+            margin-bottom: 1.5rem;
+            border-left: 4px solid;
+            display: none;
+        }
+
+        .feedback.active {
+            display: block;
+        }
+
+        .feedback.correct {
+            background: rgba(6, 78, 59, 0.3);
+            border-color: rgb(34, 197, 94);
+            color: #86efac;
+        }
+
+        .feedback.wrong {
+            background: rgba(78, 22, 6, 0.3);
+            border-color: rgb(239, 68, 68);
+            color: #fca5a5;
+        }
+
+        .feedback-title {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .feedback-text {
+            font-size: 0.875rem;
+        }
+
+        /* Complete Screen */
+        .trophy {
+            font-size: 5rem;
+            animation: pulse 2s infinite;
+            margin-bottom: 1rem;
+        }
+
+        .final-score {
+            font-size: 3.5rem;
+            font-weight: bold;
+            color: #fcd34d;
+            margin-bottom: 1rem;
+        }
+
+        .result-message {
+            font-size: 1.25rem;
+            color: #d1d5db;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .result-card {
+            background: linear-gradient(135deg, rgba(120, 53, 15, 0.4), rgba(75, 17, 28, 0.4));
+            border: 1px solid rgba(234, 179, 8, 0.5);
+            border-radius: 0.5rem;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            max-width: 500px;
+        }
+
+        .achievement {
+            font-size: 1.125rem;
+            color: rgb(34, 197, 94);
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .grammar-list {
+            background: rgba(30, 41, 59, 0.5);
+            padding: 1rem;
+            border-radius: 0.375rem;
+            text-align: left;
+        }
+
+        .grammar-list h3 {
+            color: #06b6d4;
+            margin-bottom: 0.75rem;
+            font-weight: 600;
+        }
+
+        .grammar-list ul {
+            list-style: none;
+            padding-left: 0;
+            color: #d1d5db;
+            font-size: 0.875rem;
+        }
+
+        .grammar-list li {
+            margin-bottom: 0.5rem;
+        }
+
+        .grammar-list li::before {
+            content: "✓ ";
+            color: #34d399;
+            font-weight: bold;
+            margin-right: 0.5rem;
+        }
+
+        .grammar-list span {
+            font-weight: 600;
+            color: white;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+
+            .stage-title {
+                font-size: 1.25rem;
+            }
+
+            .emoji-large {
+                font-size: 3rem;
+            }
+
+            .question-card {
+                padding: 1.5rem;
+            }
+
+            .card {
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Start Screen -->
+        <div class="screen active" id="startScreen">
+            <div style="text-align: center;">
+                <div class="emoji-large">⏱️🌍</div>
+                <h1 class="gradient-text">Time Traveler's Quest</h1>
+                <p class="subtitle">時間旅行アドベンチャー</p>
+
+                <div class="card">
+                    <h2>あなたの任務</h2>
+                    <p>時間旅行研究所のエージェントとして、歴史上の重要な場面を訪問します。</p>
+                    <p>しかし、タイムマシンに乗るとすべてが英語に！</p>
+                    <p>正しい英文法を使って、各時代のNPCと会話し、歴史の秘密を解き明かしましょう。</p>
+                </div>
+
+                <div class="era-grid">
+                    <div class="era-item">🏛️ Ancient Egypt</div>
+                    <div class="era-item">🎭 Shakespeare</div>
+                    <div class="era-item">⚙️ Revolution</div>
+                </div>
+
+                <button onclick="startGame()">冒険を開始 →</button>
+            </div>
+        </div>
+
+        <!-- Playing Screen -->
+        <div class="screen" id="playingScreen">
+            <div class="header">
+                <div class="stage-title" id="stageTitle">🏛️ Ancient Egypt</div>
+                <div class="score-box">スコア: <span id="scoreDisplay">0</span></div>
+            </div>
+
+            <div class="progress-container">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                </div>
+                <div class="progress-text" id="progressText">ステージ 1/3 • 問題 1/2</div>
+            </div>
+
+            <div class="question-card">
+                <div class="character">
+                    <div class="char-emoji" id="charEmoji">🏛️</div>
+                    <div>
+                        <div class="char-label">メッセージ</div>
+                        <div class="char-name" id="charName">Khenti</div>
+                    </div>
+                </div>
+
+                <p class="context" id="context">Khenti, an Egyptian builder, asks you:</p>
+
+                <div class="question-box" id="question">
+                    "What _____ you do yesterday?"
+                </div>
+
+                <div class="grammar-hint">
+                    💡 <span id="grammarHint">Past Tense</span> を使いましょう
+                </div>
+
+                <div class="options" id="optionsContainer"></div>
+
+                <div class="feedback" id="feedback">
+                    <div class="feedback-title" id="feedbackTitle">✅ 素晴らしい！</div>
+                    <div class="feedback-text" id="feedbackText">正しい説明</div>
+                </div>
+
+                <button id="nextButton" onclick="nextQuestion()" style="display: none; width: 100%;">次へ →</button>
+            </div>
+        </div>
+
+        <!-- Complete Screen -->
+        <div class="screen" id="completeScreen">
+            <div style="text-align: center;">
+                <div class="trophy">🏆</div>
+                <h1 style="color: #fcd34d;">冒険完了！</h1>
+
+                <div class="result-card">
+                    <div class="final-score" id="finalScore">0</div>
+                    <p class="result-message">あなたは時間旅行に成功しました！</p>
+
+                    <div class="achievement" id="achievementText">🎉 素晴らしい成績です！</div>
+
+                    <div class="grammar-list">
+                        <h3>📚 今日学んだ文法</h3>
+                        <ul>
+                            <li><span>過去形</span> - 昨日の出来事を述べる</li>
+                            <li><span>受動態</span> - 物や出来事の説明</li>
+                            <li><span>現在完了形</span> - 人生の経験</li>
+                            <li><span>関係詞</span> - 詳しい説明をする</li>
+                            <li><span>条件法</span> - 仮想の状況を表現</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <button onclick="restartGame()">もう一度プレイ ↻</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Game Data
+        const stages = [
+            {
+                name: 'Ancient Egypt',
+                character: 'Khenti',
+                charEmoji: '🏛️',
+                bgColor: '#78350f',
+                accentColor: '#fde047',
+                questions: [
+                    {
+                        context: 'Khenti, an Egyptian builder, asks you:',
+                        question: '"What _____ you do yesterday?"',
+                        options: [
+                            { text: 'did', correct: true, explanation: '過去形(did + 動詞の原形)で「昨日何をしましたか？」' },
+                            { text: 'have', correct: false, explanation: '現在完了形ではなく、単純過去形です' },
+                            { text: 'were', correct: false, explanation: 'do/doesを使う疑問文です' },
+                            { text: 'will', correct: false, explanation: '過去の出来事なので未来形ではありません' }
+                        ],
+                        grammar: 'Past Tense'
+                    },
+                    {
+                        context: 'Khenti points to the pyramid:',
+                        question: '"This pyramid _____ by thousands of workers."',
+                        options: [
+                            { text: 'was built', correct: true, explanation: '受動態(was/were + 過去分詞)で「建てられた」' },
+                            { text: 'built', correct: false, explanation: '受動態には「be動詞」が必要です' },
+                            { text: 'is built', correct: false, explanation: '過去に建てられたので過去形を使います' },
+                            { text: 'have built', correct: false, explanation: '受動態の過去形は「was/were + 過去分詞」' }
+                        ],
+                        grammar: 'Passive Voice'
+                    }
+                ]
+            },
+            {
+                name: 'Shakespeare\'s Era',
+                character: 'William',
+                charEmoji: '🎭',
+                bgColor: '#7f1d1d',
+                accentColor: '#fca5a5',
+                questions: [
+                    {
+                        context: 'William Shakespeare approaches you:',
+                        question: '"Have you _____ a theater before?"',
+                        options: [
+                            { text: 'visited', correct: true, explanation: '現在完了形(have + 過去分詞)で「訪れたことはありますか？」' },
+                            { text: 'visit', correct: false, explanation: '時態を変える必要があります' },
+                            { text: 'been', correct: false, explanation: 'visitは可算動詞なので「been」ではなく「visited」' },
+                            { text: 'visiting', correct: false, explanation: 'have + 過去分詞の形を使います' }
+                        ],
+                        grammar: 'Present Perfect'
+                    },
+                    {
+                        context: 'William asks about your knowledge:',
+                        question: '"The actor _____ plays Hamlet is very talented."',
+                        options: [
+                            { text: 'who', correct: true, explanation: '関係詞(who)で「Hamletを演じる俳優」という意味' },
+                            { text: 'which', correct: false, explanation: '人を指す関係詞は「who」を使います' },
+                            { text: 'that', correct: false, explanation: 'thatも使えますが、ここは「who」がベスト' },
+                            { text: 'whose', correct: false, explanation: '所有を表す関係詞ではなく、人を指します' }
+                        ],
+                        grammar: 'Relative Clause'
+                    }
+                ]
+            },
+            {
+                name: 'Industrial Revolution',
+                character: 'Emma',
+                charEmoji: '⚙️',
+                bgColor: '#374151',
+                accentColor: '#93c5fd',
+                questions: [
+                    {
+                        context: 'Emma, an inventor, poses a challenge:',
+                        question: '"If I _____ known this technology earlier, I _____ invented it first!"',
+                        options: [
+                            { text: 'had / would have', correct: true, explanation: '条件法過去(if + had + 過去分詞 / would have + 過去分詞)で「もし知っていれば、発明していたはず」' },
+                            { text: 'have / will have', correct: false, explanation: '条件法ではなく、時制が異なります' },
+                            { text: 'knew / would', correct: false, explanation: '仮定法過去ではなく、仮定法過去完了を使います' },
+                            { text: 'had / would', correct: false, explanation: 'would の後には have + 過去分詞が必要です' }
+                        ],
+                        grammar: 'Conditional (Past)'
+                    },
+                    {
+                        context: 'Emma describes her invention:',
+                        question: '"This machine, _____ takes the power of steam, has changed our world."',
+                        options: [
+                            { text: 'which', correct: true, explanation: '関係詞(which)で「蒸気の力を利用する」という付加情報を追加' },
+                            { text: 'that', correct: false, explanation: 'that でも可ですが、非制限用法なので「which」がベスト' },
+                            { text: 'who', correct: false, explanation: 'whoは人を指す関係詞です。物には「which」' },
+                            { text: 'whom', correct: false, explanation: 'whomは人の目的格なので、ここでは不適切です' }
+                        ],
+                        grammar: 'Relative Clause (Non-restrictive)'
+                    }
+                ]
+            }
+        ];
+
+        // Game State
+        let gameState = 'start';
+        let score = 0;
+        let stage = 0;
+        let question = 0;
+        let selectedAnswer = null;
+        let showFeedback = false;
+
+        // Functions
+        function startGame() {
+            gameState = 'playing';
+            score = 0;
+            stage = 0;
+            question = 0;
+            selectedAnswer = null;
+            showFeedback = false;
+            showScreen('playing');
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const stageData = stages[stage];
+            const questionData = stageData.questions[question];
+
+            // Update header
+            document.getElementById('stageTitle').textContent = `${stageData.charEmoji} ${stageData.name}`;
+            document.getElementById('scoreDisplay').textContent = score;
+
+            // Update progress
+            const totalQuestions = 6;
+            const currentQ = stage * 2 + question + 1;
+            const percent = (currentQ / totalQuestions) * 100;
+            document.getElementById('progressFill').style.width = percent + '%';
+            document.getElementById('progressText').textContent = `ステージ ${stage + 1}/3 • 問題 ${question + 1}/2`;
+
+            // Update character
+            document.getElementById('charEmoji').textContent = stageData.charEmoji;
+            document.getElementById('charName').textContent = stageData.character;
+
+            // Update question
+            document.getElementById('context').textContent = questionData.context;
+            document.getElementById('question').textContent = questionData.question;
+            document.getElementById('grammarHint').textContent = questionData.grammar;
+
+            // Render options
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+            questionData.options.forEach((option, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'option';
+                btn.textContent = option.text;
+                btn.onclick = () => selectAnswer(idx, option.correct, option.explanation);
+                btn.disabled = showFeedback;
+                optionsContainer.appendChild(btn);
+            });
+
+            // Hide feedback initially
+            document.getElementById('feedback').classList.remove('active');
+            document.getElementById('nextButton').style.display = 'none';
+            selectedAnswer = null;
+        }
+
+        function selectAnswer(idx, isCorrect, explanation) {
+            if (showFeedback) return;
+
+            selectedAnswer = idx;
+            showFeedback = true;
+
+            // Update UI
+            const options = document.querySelectorAll('.option');
+            options.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === idx) {
+                    btn.classList.add(isCorrect ? 'selected-correct' : 'selected-wrong');
+                } else if (isCorrect) {
+                    // Show correct answer
+                    const stageData = stages[stage];
+                    const questionData = stageData.questions[question];
+                    if (questionData.options[i].correct) {
+                        btn.classList.add('show-correct');
+                    }
+                }
+            });
+
+            // Show feedback
+            const feedback = document.getElementById('feedback');
+            const feedbackTitle = document.getElementById('feedbackTitle');
+            const feedbackText = document.getElementById('feedbackText');
+
+            if (isCorrect) {
+                feedback.classList.add('correct');
+                feedback.classList.remove('wrong');
+                feedbackTitle.textContent = '✅ 素晴らしい！';
+                score += 10;
+                document.getElementById('scoreDisplay').textContent = score;
+            } else {
+                feedback.classList.add('wrong');
+                feedback.classList.remove('correct');
+                feedbackTitle.textContent = '📝 もう一度考えてみて';
+            }
+
+            feedbackText.textContent = explanation;
+            feedback.classList.add('active');
+
+            // Show next button
+            document.getElementById('nextButton').style.display = 'block';
+        }
+
+        function nextQuestion() {
+            const stageData = stages[stage];
+            if (question + 1 < stageData.questions.length) {
+                question++;
+            } else if (stage + 1 < stages.length) {
+                stage++;
+                question = 0;
+            } else {
+                completeGame();
+                return;
+            }
+
+            selectedAnswer = null;
+            showFeedback = false;
+            renderQuestion();
+        }
+
+        function completeGame() {
+            gameState = 'complete';
+            document.getElementById('finalScore').textContent = score;
+
+            // Achievement message
+            const achievement = document.getElementById('achievementText');
+            if (score === 60) {
+                achievement.textContent = '🌟 満点達成！完璧です！';
+                achievement.style.color = '#4ade80';
+            } else if (score >= 50) {
+                achievement.textContent = '🎉 素晴らしい成績です！';
+                achievement.style.color = '#06b6d4';
+            } else {
+                achievement.textContent = '💪 次回はもっと正解できます！もう一度チャレンジ！';
+                achievement.style.color = '#c084fc';
+            }
+
+            showScreen('complete');
+        }
+
+        function restartGame() {
+            startGame();
+        }
+
+        function showScreen(screenName) {
+            document.getElementById('startScreen').classList.toggle('active', screenName === 'start');
+            document.getElementById('playingScreen').classList.toggle('active', screenName === 'playing');
+            document.getElementById('completeScreen').classList.toggle('active', screenName === 'complete');
+        }
+    </script>
+</body>
+</html>
